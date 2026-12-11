@@ -31,24 +31,27 @@ def apply(command, payload, records, policy, context):
         updated = {**guard,'version':guard['version']+1,'paused':paused,
                    'reason':'complaint-lift' if paused else '', 'windows':[*windows,entry]}
         if guard['paused'] and decision != 'insufficient':
-            updated.update(probe_end=0, probe_ticket=None,
+            updated.update(probe_start=0, probe_end=0, probe_ticket=None,
                            probe_passed=window.docket if decision == 'within-limit' else None)
         elif decision == 'complaint-lift':
-            updated.update(probe_end=0,probe_ticket=None,probe_passed=None)
+            updated.update(probe_start=0, probe_end=0, probe_ticket=None, probe_passed=None)
         return {'changes':[updated], 'response':{'paused':paused,'decision':decision,'statistics':evidence}}
     if command == 'start_probe':
         if not guard['paused'] or guard.get('probe_ticket'):
             raise ValueError('仅可对已熔断且暂无试开的实验登记探针')
         width = bounded_int(payload.get('bucket_count'), '半开家庭桶数', 1, 500)
-        end = policy['disclosure_end'] + width
+        start = policy['disclosure_end']
+        end = start + width
         if end > policy['guided_end']:
             raise ValueError('试开桶超出原引导组范围')
         ticket = identifier(payload.get('ticket'), '整改凭证')
         if any(row.get('probe_ticket') == ticket for row in windows):
             raise ValueError('整改凭证不能重用')
         updated = {**guard,'version':guard['version']+1,'probe_ticket':ticket,
-                   'probe_end':end,'probe_edition':policy['edition'],'probe_passed':None}
-        return {'changes':[updated], 'response':{'paused':True,'probe_end':end,'ticket':ticket}}
+                   'probe_start':start,'probe_end':end,
+                   'probe_edition':policy['edition'],'probe_passed':None}
+        return {'changes':[updated], 'response':{'paused':True,'probe_start':start,'probe_end':end,
+                                                 'bucket_count':width,'ticket':ticket}}
     if command == 'resume_guidance':
         ticket = identifier(payload.get('ticket'), '复核单号')
         if not guard['paused'] or not windows or windows[-1]['decision'] != 'within-limit':
@@ -56,6 +59,7 @@ def apply(command, payload, records, policy, context):
         if (windows[-1]['edition'] != policy['edition'] or payload.get('window') != windows[-1]['docket']
                 or guard.get('probe_passed') != windows[-1]['docket']):
             raise ValueError('须引用当前实验的最新复核窗口')
-        updated = {**guard,'version':guard['version']+1,'paused':False,'reason':'','resume_ticket':ticket,'probe_passed':None}
+        updated = {**guard,'version':guard['version']+1,'paused':False,'reason':'','resume_ticket':ticket,
+                   'probe_start':0,'probe_end':0,'probe_ticket':None,'probe_passed':None}
         return {'changes':[updated], 'response':{'paused':False,'ticket':ticket}}
     raise ValueError('未知流量操作')

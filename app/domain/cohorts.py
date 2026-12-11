@@ -31,6 +31,29 @@ def partition(household, policy):
     return bucket, experiment, arm
 
 
+def probe_window(guard):
+    """试开单开立时冻结的半开名单 [start, end)，与当班的披露边界脱钩。
+
+    名额在开单那一刻确定；之后披露实验收窄或扩边都不得移动名单，
+    否则已批的固定桶数会被边界调整悄悄改变。
+    """
+    end = guard.get('probe_end')
+    if type(end) is not int or end <= 0:
+        return None
+    start = guard.get('probe_start')
+    if type(start) is not int:
+        # 兼容只持久化了 probe_end 的旧守护记录：名单起点即开立时的披露边界。
+        start = end
+    if not 0 <= start < end:
+        return None
+    return start, end
+
+
+def in_probe_roster(bucket, guard):
+    window = probe_window(guard)
+    return window is not None and window[0] <= bucket < window[1]
+
+
 @dataclass(frozen=True)
 class Window:
     docket: str

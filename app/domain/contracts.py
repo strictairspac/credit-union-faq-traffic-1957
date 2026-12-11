@@ -9,7 +9,7 @@ PROFILE = {
 RECORDS = [
     {'id':'FAQ-A','kind':'entry','arm':'control','text':'入会资格所需材料','route':['membership','documents','desk'],'enabled':True},
     {'id':'FAQ-B','kind':'entry','arm':'guided','text':'分步查看入会材料','route':['residence','association','documents','desk'],'enabled':True},
-    {'id':'GUARD','kind':'guard','version':1,'paused':False,'reason':'','windows':[],'probe_end':0,'probe_ticket':None,'probe_passed':None},
+    {'id':'GUARD','kind':'guard','version':1,'paused':False,'reason':'','windows':[],'probe_start':0,'probe_end':0,'probe_ticket':None,'probe_passed':None},
 ]
 POLICY = {'edition':1,'salt':'faq-v1','disclosure_end':2000,'guided_end':6000,'min_exposed':40,'lift_bps':300,'complaint_limit_bps':800}
 OTHER_POLICY = {**POLICY, 'min_exposed':60}

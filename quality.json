@@ -116,7 +116,18 @@
         "tests/test_domain.py::GuardTests.test_no_overlap_or_replay",
         "tests/test_domain.py::GuardTests.test_resume_requires_clean_window",
         "tests/test_domain.py::GuardTests.test_missing_guard_defaults_to_control",
-        "tests/test_domain.py::GuardTests.test_scope_and_dirty_identifier"
+        "tests/test_domain.py::GuardTests.test_scope_and_dirty_identifier",
+        "tests/test_domain.py::ProbeRosterTests.test_probe_freezes_exact_roster_and_ignores_disclosure_shrink",
+        "tests/test_domain.py::ProbeRosterTests.test_buckets_leaving_disclosure_do_not_steal_probe_slots",
+        "tests/test_domain.py::ProbeRosterTests.test_returning_probe_households_keep_guided_materials_after_shift",
+        "tests/test_domain.py::ProbeRosterTests.test_disclosure_households_keep_attribution_and_standard_materials",
+        "tests/test_domain.py::ProbeRosterTests.test_disclosure_expansion_yields_to_mutual_exclusion_without_growing_roster",
+        "tests/test_domain.py::ProbeRosterTests.test_probe_roster_membership_helper",
+        "tests/test_domain.py::ProbeRosterTests.test_cannot_open_a_second_probe_while_one_is_active",
+        "tests/test_domain.py::ProbeRosterTests.test_resume_clears_probe_and_a_later_trip_can_reopen",
+        "tests/test_probe_service.py::ProbeServiceTests.test_idempotent_retry_does_not_add_slots_and_roster_is_fixed",
+        "tests/test_probe_service.py::ProbeServiceTests.test_replay_with_different_content_under_same_key_is_rejected",
+        "tests/test_probe_service.py::ProbeServiceTests.test_four_counters_serve_all_households_within_p95_latency_budget"
       ]
     }
   ],
@@ -156,6 +167,22 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "披露实验收窄后试开名单按单边边界漂移，四名额膨胀成六桶、八桶",
+      "test": "tests/test_domain.py::ProbeRosterTests.test_probe_freezes_exact_roster_and_ignores_disclosure_shrink"
+    },
+    {
+      "risk": "刚退出披露实验的桶抢占试开名额，新来家庭挤掉回来家庭的分步材料",
+      "test": "tests/test_domain.py::ProbeRosterTests.test_buckets_leaving_disclosure_do_not_steal_probe_slots"
+    },
+    {
+      "risk": "主管凭原单重试被当成新试开，重复占用名额",
+      "test": "tests/test_probe_service.py::ProbeServiceTests.test_idempotent_retry_does_not_add_slots_and_roster_is_fixed"
+    },
+    {
+      "risk": "换班并发办理时单户等待超过 15 毫秒的 95 分位预算",
+      "test": "tests/test_probe_service.py::ProbeServiceTests.test_four_counters_serve_all_households_within_p95_latency_budget"
     }
   ]
 }

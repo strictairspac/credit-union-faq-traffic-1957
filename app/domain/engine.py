@@ -1,4 +1,4 @@
-from .cohorts import partition
+from .cohorts import in_probe_roster, partition
 
 
 def evaluate(query, records, policy, context):
@@ -13,8 +13,7 @@ def evaluate(query, records, policy, context):
     paused = guard.get('paused') is not False
     reason = ('disclosure-exclusive' if experiment == 'disclosure' else
               guard.get('reason') or 'guard-unavailable' if paused else 'cohort')
-    probe_end = guard.get('probe_end', 0)
-    probing = (paused and intended == 'guided' and type(probe_end) is int and bucket < probe_end
+    probing = (paused and intended == 'guided' and in_probe_roster(bucket, guard)
                and guard.get('probe_edition') == policy['edition']
                and guard.get('probe_ticket') is not None)
     if probing:
